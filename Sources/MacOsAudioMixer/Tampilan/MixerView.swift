@@ -29,6 +29,7 @@ struct MixerView: View {
             }
             .padding(.horizontal, 6)
             .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .frame(minWidth: 340)
         .background(.regularMaterial)

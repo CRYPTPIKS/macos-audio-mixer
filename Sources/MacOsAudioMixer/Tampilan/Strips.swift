@@ -33,7 +33,7 @@ struct Strip<Icon: View, Output: View>: View {
             .disabled(!canMute)
             .help(muted ? "Nyalain suara" : "Bisukan")
             .accessibilityLabel(muted ? "Nyalain suara \(name)" : "Bisukan \(name)")
-            output.frame(height: 22)
+            output.frame(height: 22).padding(.horizontal, 6)
         }
         .frame(width: 92)
         .padding(.vertical, 10)

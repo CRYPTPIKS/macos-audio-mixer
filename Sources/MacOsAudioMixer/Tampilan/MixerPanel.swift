@@ -3,7 +3,7 @@ import SwiftUI
 
 /// Ikon menu bar + jendela mixer yang nongol di bawahnya.
 @MainActor
-final class MixerPanel: NSObject {
+final class MixerPanel: NSObject, NSWindowDelegate {
     private let model: MixerModel
     private let panel: NSPanel
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
@@ -25,6 +25,7 @@ final class MixerPanel: NSObject {
         let content = NSHostingController(rootView: MixerView(model: model).ignoresSafeArea())
         content.sizingOptions = .preferredContentSize
         panel.contentViewController = content
+        panel.delegate = self
 
         let button = statusItem.button
         button?.image = NSImage(systemSymbolName: "slider.vertical.3", accessibilityDescription: "MacOs Audio Mixer")
@@ -43,6 +44,21 @@ final class MixerPanel: NSObject {
 
     func show() {
         panel.layoutIfNeeded()
+        placeUnderIcon()
+        panel.makeKeyAndOrderFront(nil)
+    }
+
+    /// Jendela melebar waktu ada fader baru; geser lagi biar nggak kelewat tepi layar.
+    func windowDidResize(_ notification: Notification) {
+        guard panel.isVisible else { return }
+        if !model.pinned {
+            placeUnderIcon()
+        } else if let screen = panel.screen?.visibleFrame, panel.frame.maxX > screen.maxX {
+            panel.setFrameOrigin(NSPoint(x: screen.maxX - panel.frame.width - 8, y: panel.frame.minY))
+        }
+    }
+
+    private func placeUnderIcon() {
         if let button = statusItem.button, let window = button.window {
             let icon = window.convertToScreen(button.convert(button.bounds, to: nil))
             var x = icon.midX - panel.frame.width / 2
@@ -51,7 +67,6 @@ final class MixerPanel: NSObject {
             }
             panel.setFrameTopLeftPoint(NSPoint(x: x, y: icon.minY - 6))
         }
-        panel.makeKeyAndOrderFront(nil)
     }
 
     private func closeUnlessPinned() {

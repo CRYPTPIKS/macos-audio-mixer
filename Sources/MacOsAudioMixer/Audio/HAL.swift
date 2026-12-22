@@ -38,9 +38,14 @@ extension AudioObjectID {
     func array<T>(_ address: AudioObjectPropertyAddress, of initial: T) -> [T] {
         var address = address
         var size: UInt32 = 0
-        guard AudioObjectGetPropertyDataSize(self, &address, 0, nil, &size) == noErr, size > 0 else { return [] }
+        guard AudioObjectGetPropertyDataSize(self, &address, 0, nil, &size) == noErr,
+              Int(size) >= MemoryLayout<T>.stride
+        else { return [] }
         var values = [T](repeating: initial, count: Int(size) / MemoryLayout<T>.stride)
-        guard AudioObjectGetPropertyData(self, &address, 0, nil, &size, &values) == noErr else { return [] }
+        let status = values.withUnsafeMutableBytes {
+            AudioObjectGetPropertyData(self, &address, 0, nil, &size, $0.baseAddress!)
+        }
+        guard status == noErr else { return [] }
         return Array(values.prefix(Int(size) / MemoryLayout<T>.stride))
     }
 

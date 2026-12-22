@@ -9,6 +9,7 @@ struct Fader: View {
     let onChange: (Double) -> Void
 
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.colorScheme) private var colorScheme
 
     private let height: CGFloat = 150
     private let knob = CGSize(width: 30, height: 16)
@@ -24,7 +25,7 @@ struct Fader: View {
                 .fill(dimmed || !isEnabled ? AnyShapeStyle(.tertiary) : AnyShapeStyle(Color.accentColor))
                 .frame(width: 6, height: knob.height / 2 + travel * value)
             RoundedRectangle(cornerRadius: 5)
-                .fill(Color(nsColor: .controlColor))
+                .fill(Color(white: colorScheme == .dark ? 0.42 : 1))
                 .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(.separator))
                 .overlay(Rectangle().fill(.secondary).frame(height: 1).padding(.horizontal, 7))
                 .shadow(color: .black.opacity(0.25), radius: 1.5, y: 1)
