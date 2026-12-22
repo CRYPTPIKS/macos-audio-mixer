@@ -1,0 +1,41 @@
+name: Build Mac
+
+# Runner macOS dihitung 10x menit di repo privat, jadi satu job ini ngerjain semuanya: tes, build, potret.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+    paths-ignore: ["**.md"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mac-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tes
+        run: swift test
+      - name: Build app
+        run: scripts/build-app.sh
+      - name: Potret tampilan
+        run: '"build/MacOs Audio Mixer.app/Contents/MacOS/MacOsAudioMixer" --potret build/potret'
+      - name: Bungkus zip
+        run: ditto -c -k --keepParent "build/MacOs Audio Mixer.app" MacOs-Audio-Mixer.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MacOs-Audio-Mixer
+          path: MacOs-Audio-Mixer.zip
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: potret
+          path: build/potret
+          retention-days: 14

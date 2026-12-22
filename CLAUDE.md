@@ -1,0 +1,39 @@
+# CLAUDE.md — peta kode MacOs Audio Mixer
+
+App menu bar pribadi Rafa: volume, bisu, dan output per aplikasi, ala Volume Mixer Windows. Swift/SwiftUI + SwiftPM
+(tanpa proyek Xcode), Core Audio Process Tap (macOS 14.2+), tanpa driver virtual, tanpa sandbox.
+
+## Aturan proyek
+- Teks UI, pesan error, komentar: bahasa Indonesia santai. Buka PR, jangan merge tanpa oke Rafa. TANPA fitur preset.
+- Logika murni di `MixerCore` (tanpa Core Audio, dites). Kode thread audio di `MixerDSP` (C): jangan ada alokasi,
+  lock, atau log di sana.
+- Jalur per aplikasi: `CATapDescription` (`.mutedWhenTapped`) → aggregate device privat (output + tap) → IOProc →
+  gain. Aplikasi yang belum diubah JANGAN di-tap (hemat, tanpa telat, dan aman kalau izin belum ada).
+- Tanpa izin, tap ngasih hening, jadi jangan bikin jalur sebelum `AudioPermission.status()` oke. Cek izin & "proses
+  penanggung jawab" (Safari/WebKit) pakai fungsi privat lewat dlsym; harus tetap jalan kalau fungsinya hilang.
+- Jalur dilepas 10 detik setelah aplikasi diam: IO yang nyala terus bikin Mac nggak bisa tidur.
+- Listener Core Audio pakai fungsi C, bukan block (block dari Swift nggak bisa dicabut).
+- Semua state `AudioEngine` cuma disentuh di `queue`-nya; UI dapat `MixerSnapshot` di main thread.
+- Versi satu sumber: `Sources/MixerCore/AppInfo.swift`.
+- Tahapan (satu PR per tahap): 1 fader + routing satu output (v0.1) → 2 multi-output + level meter → 3 ingat
+  pengaturan, perangkat colok/cabut, jalan saat login, kompensasi lag Bluetooth.
+
+## Peta folder
+```
+Sources/MixerCore/        AppOwner (proses → aplikasi), ActiveApps (muncul/hilang), Routing (jalur apa yang harus ada),
+                          Volume (posisi fader → gain), AppInfo
+Sources/MixerDSP/         render + IOProc (C)
+Sources/MacOsAudioMixer/  main, MixerModel (state UI), Potret (gambar tampilan data contoh)
+  Audio/                  HAL (properti), ProcessScanner, SystemOutput (perangkat + Master), AudioPermission,
+                          TapRoute (satu jalur), AudioEngine (pantau + atur jalur)
+  Tampilan/               MixerPanel (ikon menu bar + jendela), MixerView, Strips, Fader
+scripts/build-app.sh      bikin .app + tanda tangan ad-hoc
+```
+
+## Perintah
+```bash
+swift test
+scripts/build-app.sh
+"build/MacOs Audio Mixer.app/Contents/MacOS/MacOsAudioMixer" --potret build/potret
+```
+CI `build-mac.yml` (macos-15) ngejalanin tiganya. Suara beneran cuma bisa diuji di Mac Rafa.

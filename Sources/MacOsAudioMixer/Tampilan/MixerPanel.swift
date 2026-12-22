@@ -1,0 +1,60 @@
+import AppKit
+import SwiftUI
+
+/// Ikon menu bar + jendela mixer yang nongol di bawahnya.
+@MainActor
+final class MixerPanel: NSObject {
+    private let model: MixerModel
+    private let panel: NSPanel
+    private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+    private var clickMonitor: Any?
+
+    init(model: MixerModel) {
+        self.model = model
+        panel = NSPanel(
+            contentRect: .zero, styleMask: [.titled, .fullSizeContentView, .nonactivatingPanel],
+            backing: .buffered, defer: true)
+        super.init()
+
+        panel.titleVisibility = .hidden
+        panel.titlebarAppearsTransparent = true
+        panel.isReleasedWhenClosed = false
+        panel.hidesOnDeactivate = false
+        panel.level = .floating
+        panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+        let content = NSHostingController(rootView: MixerView(model: model).ignoresSafeArea())
+        content.sizingOptions = .preferredContentSize
+        panel.contentViewController = content
+
+        let button = statusItem.button
+        button?.image = NSImage(systemSymbolName: "slider.vertical.3", accessibilityDescription: "MacOs Audio Mixer")
+        button?.target = self
+        button?.action = #selector(toggle)
+
+        // Klik di luar jendela = tutup, kecuali lagi disematkan.
+        clickMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
+            MainActor.assumeIsolated { self?.closeUnlessPinned() }
+        }
+    }
+
+    @objc private func toggle() {
+        if panel.isVisible { panel.orderOut(nil) } else { show() }
+    }
+
+    func show() {
+        panel.layoutIfNeeded()
+        if let button = statusItem.button, let window = button.window {
+            let icon = window.convertToScreen(button.convert(button.bounds, to: nil))
+            var x = icon.midX - panel.frame.width / 2
+            if let screen = window.screen?.visibleFrame {
+                x = min(max(x, screen.minX + 8), screen.maxX - panel.frame.width - 8)
+            }
+            panel.setFrameTopLeftPoint(NSPoint(x: x, y: icon.minY - 6))
+        }
+        panel.makeKeyAndOrderFront(nil)
+    }
+
+    private func closeUnlessPinned() {
+        if !model.pinned { panel.orderOut(nil) }
+    }
+}
