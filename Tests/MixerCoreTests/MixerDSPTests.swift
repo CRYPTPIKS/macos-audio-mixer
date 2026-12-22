@@ -9,7 +9,7 @@ final class MixerDSPTests: XCTestCase {
         let jalur = mixer_jalur_create(48_000, left, right)!
         defer { mixer_jalur_destroy(jalur) }
         mixer_jalur_set_gain(jalur, gain)
-        let source = (0..<frames).flatMap { _ in [Float(1), 0.5] }
+        let source = [[Float]](repeating: [1, 0.5], count: frames).flatMap { $0 }
         let pointers = layout.map { UnsafeMutablePointer<Float>.allocate(capacity: $0 * frames) }
         defer { pointers.forEach { $0.deallocate() } }
         zip(pointers, layout).forEach { $0.initialize(repeating: 9, count: $1 * frames) }
