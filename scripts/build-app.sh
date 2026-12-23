@@ -8,7 +8,8 @@ APP="build/MacOs Audio Mixer.app"
 
 swift build -c release --product MacOsAudioMixer
 rm -rf "$APP"
-mkdir -p "$APP/Contents/MacOS"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+cp Resources/AppIcon.icns "$APP/Contents/Resources/"
 cp "$(swift build -c release --show-bin-path)/MacOsAudioMixer" "$APP/Contents/MacOS/"
 sed "s/__VERSI__/$VERSI/g" Resources/Info.plist > "$APP/Contents/Info.plist"
 plutil -lint "$APP/Contents/Info.plist"

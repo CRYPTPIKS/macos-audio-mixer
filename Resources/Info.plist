@@ -8,6 +8,8 @@
 	<string>MacOs Audio Mixer</string>
 	<key>CFBundleExecutable</key>
 	<string>MacOsAudioMixer</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
