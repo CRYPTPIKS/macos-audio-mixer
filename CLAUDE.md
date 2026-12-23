@@ -41,4 +41,4 @@ swift test
 scripts/build-app.sh
 "build/MacOs Audio Mixer.app/Contents/MacOS/MacOsAudioMixer" --potret build/potret
 ```
-CI `build-mac.yml` (macos-15) ngejalanin tiganya. Suara beneran cuma bisa diuji di Mac Rafa.
+CI `build-mac.yml` (macos-15) ngejalanin tiganya. `--potret` juga gagal kalau ukuran jendela nggak pas sama isinya. Suara beneran cuma bisa diuji di Mac Rafa.

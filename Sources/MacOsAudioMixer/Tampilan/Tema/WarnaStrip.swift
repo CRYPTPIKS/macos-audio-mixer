@@ -64,7 +64,9 @@ struct WarnaStrip: View {
                 .background(Color(hex: 0xF3F4F6), in: RoundedRectangle(cornerRadius: 8))
                 .frame(width: knob, height: knob)
         } else {
+            // Alas gelap biar jalurnya nggak tembus waktu ikonnya redup.
             ChannelIcon(channel: channel, size: knob)
+                .background(Color(hex: 0x101217), in: RoundedRectangle(cornerRadius: 8).inset(by: 3))
         }
     }
 }

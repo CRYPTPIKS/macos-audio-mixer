@@ -133,6 +133,7 @@ struct ThemeBody: View {
             }
         }
         .disabled(!appsEnabled)
+        .compositingGroup()
         .opacity(appsEnabled ? 1 : 0.45)
     }
 
@@ -159,6 +160,7 @@ struct ThemeBody: View {
             ForEach(apps) { ThemeStrip(theme: theme, channel: $0) }
         }
         .disabled(!appsEnabled)
+        .compositingGroup()
         .opacity(appsEnabled ? 1 : 0.45)
     }
 

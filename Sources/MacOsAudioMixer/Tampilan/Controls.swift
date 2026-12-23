@@ -175,7 +175,7 @@ struct OutputPicker: View {
     }
 
     private var name: some View {
-        Text(channel.output).lineLimit(1).truncationMode(.middle)
+        Text(channel.output).lineLimit(1)
     }
 }
 

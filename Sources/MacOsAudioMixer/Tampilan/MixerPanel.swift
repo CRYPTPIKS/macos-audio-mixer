@@ -22,7 +22,9 @@ final class MixerPanel: NSObject, NSWindowDelegate {
         panel.hidesOnDeactivate = false
         panel.level = .floating
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
-        let content = NSHostingController(rootView: MixerView(model: model).ignoresSafeArea())
+        let content = NSHostingController(rootView: MixerView(model: model))
+        // Isi sampai ke atas; tanpa ini jendelanya kelebihan setinggi title bar.
+        content.safeAreaRegions = []
         content.sizingOptions = .preferredContentSize
         panel.contentViewController = content
         panel.delegate = self

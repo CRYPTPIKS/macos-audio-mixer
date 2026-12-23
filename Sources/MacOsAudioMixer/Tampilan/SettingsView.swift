@@ -62,7 +62,7 @@ private struct ThemeCard: View {
 
     static let size = CGSize(width: 136, height: 132)
 
-    private var scale: CGFloat { theme == .ringkas ? 0.3 : 0.4 }
+    private var scale: CGFloat { theme == .ringkas ? 0.3 : 0.36 }
 
     var body: some View {
         Button(action: action) {

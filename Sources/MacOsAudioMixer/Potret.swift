@@ -18,17 +18,38 @@ enum Potret {
                 render(model, appearance: appearance, to: folder.appendingPathComponent("\(name)\(suffix).png"))
             }
         }
-        saveWindow(to: folder.appendingPathComponent("jendela.png"))
+        checkWindow(saveTo: folder.appendingPathComponent("jendela.png"))
     }
 
-    /// Jendela aslinya, buat mastiin nggak ada ruang kosong bekas title bar.
-    private static func saveWindow(to file: URL) {
-        let panel = MixerPanel(model: mixer(.standard)).panel
+    /// Ganti-ganti tampilan di jendela aslinya. Kalau ukuran jendela nggak pas sama isinya (ada ruang kosong
+    /// atau kepotong), keluar dengan error biar CI-nya merah.
+    private static func checkWindow(saveTo file: URL) {
+        let model = mixer(.standard)
+        let mixerPanel = MixerPanel(model: model)
+        let panel = mixerPanel.panel
         panel.layoutIfNeeded()
         panel.orderFrontRegardless()
-        RunLoop.main.run(until: Date().addingTimeInterval(0.5))
+        var failed = false
+
+        func check(_ name: String) {
+            RunLoop.main.run(until: Date().addingTimeInterval(0.4))
+            let window = panel.frame.size
+            let content = NSHostingView(rootView: MixerView(model: model)).fittingSize
+            let fits = abs(window.width - content.width) <= 1 && abs(window.height - content.height) <= 1
+            print("\(fits ? "pas" : "NGGAK PAS") \(name): jendela \(window), isi \(content)")
+            failed = failed || !fits
+        }
+
+        check("mixer")
         if let frame = panel.contentView?.superview { save(frame, to: file) }
+        for theme in Theme.allCases {
+            model.theme = theme
+            check("tema \(theme.rawValue)")
+        }
+        model.showsSettings = true
+        check("pengaturan")
         panel.orderOut(nil)
+        if failed { exit(1) }
     }
 
     /// Dua kali resolusi biar tajam di layar Retina.
