@@ -12,6 +12,9 @@ mkdir -p "$APP/Contents/MacOS"
 cp "$(swift build -c release --show-bin-path)/MacOsAudioMixer" "$APP/Contents/MacOS/"
 sed "s/__VERSI__/$VERSI/g" Resources/Info.plist > "$APP/Contents/Info.plist"
 plutil -lint "$APP/Contents/Info.plist"
-# Tanda tangan ad-hoc (gratis, tanpa akun Apple Developer).
-codesign --force --sign - "$APP"
+# Tanda tangan ad-hoc (gratis, tanpa akun Apple Developer). Syarat identitasnya ditulis sendiri pakai nama
+# bundle; bawaannya hash isi app, jadi macOS nganggep tiap versi app beda dan izin audionya ilang tiap update.
+ID=$(plutil -extract CFBundleIdentifier raw "$APP/Contents/Info.plist")
+codesign --force --sign - --requirements "=designated => identifier \"$ID\"" "$APP"
+codesign --verify --strict "$APP"
 echo "Jadi: $APP (v$VERSI)"

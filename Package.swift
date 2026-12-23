@@ -10,11 +10,13 @@ var targets: [Target] = [
 ]
 
 #if os(macOS)
+targets.append(.target(name: "MixerUpdate", dependencies: ["MixerCore"]))
+targets.append(.testTarget(name: "MixerUpdateTests", dependencies: ["MixerCore", "MixerUpdate"]))
 products.append(.executable(name: "MacOsAudioMixer", targets: ["MacOsAudioMixer"]))
 targets.append(
     .executableTarget(
         name: "MacOsAudioMixer",
-        dependencies: ["MixerCore", "MixerDSP"],
+        dependencies: ["MixerCore", "MixerDSP", "MixerUpdate"],
         linkerSettings: [
             .linkedFramework("AppKit"),
             .linkedFramework("AudioToolbox"),

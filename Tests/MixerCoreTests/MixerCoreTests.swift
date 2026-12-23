@@ -13,6 +13,17 @@ final class MixerCoreTests: XCTestCase {
         XCTAssertEqual(Volume.percent(0.426), 43)
     }
 
+    func testVersi() {
+        func newer(_ a: String, _ b: String) -> Bool { AppVersion(a)! > AppVersion(b)! }
+        XCTAssertTrue(newer("0.1.10", "0.1.9"))
+        XCTAssertTrue(newer("v1.0", "0.9.9"))
+        XCTAssertFalse(newer("0.1.2", "0.1.2"))
+        XCTAssertEqual(AppVersion("1.0"), AppVersion("v1.0.0"))
+        XCTAssertEqual(AppVersion("v0.1.2")?.description, "0.1.2")
+        for bad in ["", "v", "1..2", "1.2-beta", "terbaru"] { XCTAssertNil(AppVersion(bad), bad) }
+        XCTAssertNotNil(AppVersion(AppInfo.version))
+    }
+
     func testTitikFader() {
         XCTAssertEqual(Volume.position(at: 17, length: 184, knob: 34), 0)
         XCTAssertEqual(Volume.position(at: 92, length: 184, knob: 34), 0.5)

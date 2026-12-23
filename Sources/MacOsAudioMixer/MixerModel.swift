@@ -13,6 +13,8 @@ final class MixerModel: ObservableObject {
         didSet { if engine != nil { UserDefaults.standard.set(theme.rawValue, forKey: Self.themeKey) } }
     }
 
+    let updates: UpdateModel
+
     private static let themeKey = "tampilan"
 
     private let engine: AudioEngine?
@@ -22,14 +24,17 @@ final class MixerModel: ObservableObject {
 
     init(engine: AudioEngine) {
         self.engine = engine
+        updates = UpdateModel()
         theme = Theme(saved: UserDefaults.standard.string(forKey: Self.themeKey))
         engine.onUpdate = { [weak self] in self?.receive($0) }
         engine.start()
+        updates.checkQuietly()
     }
 
     /// Data contoh buat potret tampilan.
-    init(demo snapshot: MixerSnapshot, settings: [String: AppSetting], theme: Theme = .standard) {
+    init(demo snapshot: MixerSnapshot, settings: [String: AppSetting], theme: Theme = .standard, update: UpdateModel.State = .upToDate) {
         engine = nil
+        updates = UpdateModel(demo: update)
         self.theme = theme
         self.snapshot = snapshot
         self.settings = settings

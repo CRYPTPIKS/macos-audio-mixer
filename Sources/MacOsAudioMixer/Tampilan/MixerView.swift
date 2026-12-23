@@ -48,7 +48,7 @@ private struct MixerPage: View {
                 help: model.pinned ? "Lepas sematan" : "Sematkan di atas jendela lain",
                 color: model.pinned ? theme.text : theme.secondaryText
             ) { model.pinned.toggle() }
-            HeaderButton(symbol: "gearshape", help: "Pengaturan", color: theme.secondaryText) {
+            SettingsButton(updates: model.updates, color: theme.secondaryText) {
                 model.showsSettings = true
             }
             HeaderButton(symbol: "power", help: "Keluar (suara semua aplikasi balik normal)", color: theme.secondaryText) {

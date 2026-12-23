@@ -14,7 +14,6 @@ struct SettingsView: View {
                 }
                 Text("Pengaturan").font(.system(size: 13, weight: .semibold))
                 Spacer()
-                Text("Versi \(AppInfo.version)").font(.system(size: 11)).foregroundStyle(.secondary)
             }
             .padding(.leading, 10)
             .padding(.trailing, 16)
@@ -31,9 +30,18 @@ struct SettingsView: View {
                 }
             }
             .padding(.horizontal, 16)
-            .padding(.bottom, 18)
+            Text("Update")
+                .font(.system(size: 12, weight: .semibold))
+                .padding(.horizontal, 16)
+                .padding(.top, 18)
+                .padding(.bottom, 8)
+            UpdateSection(updates: model.updates)
+                .padding(.horizontal, 16)
+                .padding(.bottom, 16)
         }
+        .frame(width: 3 * ThemeCard.size.width + 2 * 14 + 2 * 16)
         .fixedSize()
+        .onAppear { model.updates.checkQuietly() }
         .background(BehindWindowBlur())
     }
 

@@ -17,22 +17,28 @@ App menu bar pribadi Rafa: volume, bisu, dan output per aplikasi, ala Volume Mix
 - 6 tampilan (`Theme`): warna, kaca, konsol, hifi, led, ringkas. File tema cuma ngegambar `Channel`; logika & gestur
   tetap di `MixerModel`/`Controls`, jadi fitur baru otomatis ada di semua tema. rawValue `Theme` jangan diganti
   (kesimpan di UserDefaults `tampilan`).
-- Versi satu sumber: `Sources/MixerCore/AppInfo.swift`.
+- Versi satu sumber: `Sources/MixerCore/AppInfo.swift`. Naikin versi = tulis juga bagiannya di `CHANGELOG.md` (dicek CI).
+- Update: merge ke main dengan versi baru → CI bikin rilis GitHub `vX.Y.Z` → app baca `releases/latest`. Sebelum app lama
+  diganti: SHA-256 dari GitHub, bundle ID, versi, dan tanda tangan harus cocok (`UpdateInstaller`). Jangan ganti nama
+  aset `MacOs-Audio-Mixer.zip` atau bundle ID.
+- Tanda tangan ad-hoc pakai syarat identitas = bundle ID (`build-app.sh`), biar izin audio nggak ilang tiap update.
+  Konsekuensinya app lain yang ngaku bundle ID sama bisa numpang izin itu; diterima karena nggak ada akun Apple berbayar.
 - Tahapan (satu PR per tahap): 1 fader + routing satu output (v0.1) → 2 multi-output + level meter → 3 ingat
   pengaturan, perangkat colok/cabut, jalan saat login, kompensasi lag Bluetooth.
 
 ## Peta folder
 ```
 Sources/MixerCore/        AppOwner (proses → aplikasi), ActiveApps (muncul/hilang), Routing (jalur apa yang harus ada),
-                          Volume (posisi fader → gain), Theme (daftar tampilan), IconColor (warna khas ikon), AppInfo
+                          Volume (posisi fader → gain), AppVersion, Theme (daftar tampilan), IconColor (warna khas ikon), AppInfo
 Sources/MixerDSP/         render + IOProc (C)
-Sources/MacOsAudioMixer/  main, MixerModel (state UI), Potret (gambar tampilan data contoh)
+Sources/MixerUpdate/      Release (urai JSON GitHub), UpdateClient (cek & unduh), UpdateInstaller (periksa & ganti app)
+Sources/MacOsAudioMixer/  main, MixerModel (state UI), UpdateModel, Potret (gambar tampilan data contoh)
   Audio/                  HAL (properti), ProcessScanner, SystemOutput (perangkat + Master), AudioPermission,
                           TapRoute (satu jalur), AudioEngine (pantau + atur jalur)
-  Tampilan/               MixerPanel (ikon menu bar + jendela), MixerView, SettingsView (pilih tampilan),
+  Tampilan/               MixerPanel (ikon menu bar + jendela), MixerView, SettingsView (pilih tampilan), UpdateSection,
                           Channel (data satu kolom), Controls (fader/kenop, bisu, output: dipakai semua tema)
   Tampilan/Tema/          ThemeBody (susunan + warna dasar tiap tema), satu file *Strip/Row per tema
-scripts/build-app.sh      bikin .app + tanda tangan ad-hoc
+scripts/                  build-app.sh (bikin .app + tanda tangan ad-hoc), catatan-rilis.sh (ambil dari CHANGELOG.md)
 ```
 
 ## Perintah

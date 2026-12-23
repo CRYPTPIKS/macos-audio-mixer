@@ -1,5 +1,6 @@
 import AppKit
 import MixerCore
+import MixerUpdate
 import SwiftUI
 
 /// `MacOsAudioMixer --potret <folder>`: simpan gambar tampilan pakai data contoh (dipakai CI).
@@ -9,7 +10,9 @@ enum Potret {
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let settings = mixer(.standard)
         settings.showsSettings = true
-        var shots = [("pengaturan", settings), ("butuh-izin", permission()), ("kosong", empty())]
+        let update = mixer(.standard, update: .available(newRelease))
+        update.showsSettings = true
+        var shots = [("pengaturan", settings), ("update", update), ("ada-update", mixer(.standard, update: .available(newRelease))), ("butuh-izin", permission()), ("kosong", empty())]
         shots += Theme.allCases.map { ("tema-\($0.rawValue)", mixer($0)) }
         for (name, model) in shots {
             // Tema yang warnanya tetap cukup dipotret sekali.
@@ -87,7 +90,11 @@ enum Potret {
     ]
     private static let master = MasterState(deviceName: "Speaker MacBook", volume: 0.7, muted: false, canMute: true)
 
-    private static func mixer(_ theme: Theme) -> MixerModel {
+    private static let newRelease = Release(
+        version: AppVersion("9.9.9")!, notes: "- Contoh catatan rilis baris pertama\n- Baris kedua",
+        asset: URL(string: "https://api.github.com")!, sha256: "")
+
+    private static func mixer(_ theme: Theme, update: UpdateModel.State = .upToDate) -> MixerModel {
         let apps = [
             app("/System/Applications/Music.app", "Music"),
             app("/System/Volumes/Preboot/Cryptexes/App/System/Applications/Safari.app", "Safari"),
@@ -101,7 +108,7 @@ enum Potret {
                 apps[2].id: AppSetting(volume: 0.72),
                 apps[3].id: AppSetting(volume: 0.8, muted: true, outputID: "headset"),
             ],
-            theme: theme)
+            theme: theme, update: update)
     }
 
     private static func permission() -> MixerModel {
