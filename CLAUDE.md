@@ -14,6 +14,9 @@ App menu bar pribadi Rafa: volume, bisu, dan output per aplikasi, ala Volume Mix
 - Jalur dilepas 10 detik setelah aplikasi diam: IO yang nyala terus bikin Mac nggak bisa tidur.
 - Listener Core Audio pakai fungsi C, bukan block (block dari Swift nggak bisa dicabut).
 - Semua state `AudioEngine` cuma disentuh di `queue`-nya; UI dapat `MixerSnapshot` di main thread.
+- 6 tampilan (`Theme`): warna, kaca, konsol, hifi, led, ringkas. File tema cuma ngegambar `Channel`; logika & gestur
+  tetap di `MixerModel`/`Controls`, jadi fitur baru otomatis ada di semua tema. rawValue `Theme` jangan diganti
+  (kesimpan di UserDefaults `tampilan`).
 - Versi satu sumber: `Sources/MixerCore/AppInfo.swift`.
 - Tahapan (satu PR per tahap): 1 fader + routing satu output (v0.1) → 2 multi-output + level meter → 3 ingat
   pengaturan, perangkat colok/cabut, jalan saat login, kompensasi lag Bluetooth.
@@ -21,12 +24,14 @@ App menu bar pribadi Rafa: volume, bisu, dan output per aplikasi, ala Volume Mix
 ## Peta folder
 ```
 Sources/MixerCore/        AppOwner (proses → aplikasi), ActiveApps (muncul/hilang), Routing (jalur apa yang harus ada),
-                          Volume (posisi fader → gain), AppInfo
+                          Volume (posisi fader → gain), Theme (daftar tampilan), IconColor (warna khas ikon), AppInfo
 Sources/MixerDSP/         render + IOProc (C)
 Sources/MacOsAudioMixer/  main, MixerModel (state UI), Potret (gambar tampilan data contoh)
   Audio/                  HAL (properti), ProcessScanner, SystemOutput (perangkat + Master), AudioPermission,
                           TapRoute (satu jalur), AudioEngine (pantau + atur jalur)
-  Tampilan/               MixerPanel (ikon menu bar + jendela), MixerView, Strips, Fader
+  Tampilan/               MixerPanel (ikon menu bar + jendela), MixerView, SettingsView (pilih tampilan),
+                          Channel (data satu kolom), Controls (fader/kenop, bisu, output: dipakai semua tema)
+  Tampilan/Tema/          ThemeBody (susunan + warna dasar tiap tema), satu file *Strip/Row per tema
 scripts/build-app.sh      bikin .app + tanda tangan ad-hoc
 ```
 

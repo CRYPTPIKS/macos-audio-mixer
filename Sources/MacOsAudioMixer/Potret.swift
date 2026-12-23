@@ -7,11 +7,41 @@ import SwiftUI
 enum Potret {
     static func save(to folder: URL) {
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        for (name, model) in [("mixer", mixer()), ("butuh-izin", permission()), ("kosong", empty())] {
-            for (suffix, appearance) in [("terang", NSAppearance.Name.aqua), ("gelap", .darkAqua)] {
-                render(model, appearance: appearance, to: folder.appendingPathComponent("\(name)-\(suffix).png"))
+        let settings = mixer(.standard)
+        settings.showsSettings = true
+        var shots = [("pengaturan", settings), ("butuh-izin", permission()), ("kosong", empty())]
+        shots += Theme.allCases.map { ("tema-\($0.rawValue)", mixer($0)) }
+        for (name, model) in shots {
+            // Tema yang warnanya tetap cukup dipotret sekali.
+            let fixed = !model.showsSettings && model.theme.colorScheme != nil
+            for (suffix, appearance) in fixed ? [("", NSAppearance.Name.aqua)] : [("-terang", .aqua), ("-gelap", .darkAqua)] {
+                render(model, appearance: appearance, to: folder.appendingPathComponent("\(name)\(suffix).png"))
             }
         }
+        saveWindow(to: folder.appendingPathComponent("jendela.png"))
+    }
+
+    /// Jendela aslinya, buat mastiin nggak ada ruang kosong bekas title bar.
+    private static func saveWindow(to file: URL) {
+        let panel = MixerPanel(model: mixer(.standard)).panel
+        panel.layoutIfNeeded()
+        panel.orderFrontRegardless()
+        RunLoop.main.run(until: Date().addingTimeInterval(0.5))
+        if let frame = panel.contentView?.superview { save(frame, to: file) }
+        panel.orderOut(nil)
+    }
+
+    /// Dua kali resolusi biar tajam di layar Retina.
+    private static func save(_ view: NSView, to file: URL) {
+        let size = view.bounds.size
+        guard let bitmap = NSBitmapImageRep(
+            bitmapDataPlanes: nil, pixelsWide: Int(size.width * 2), pixelsHigh: Int(size.height * 2),
+            bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+            colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)
+        else { return }
+        bitmap.size = size
+        view.cacheDisplay(in: view.bounds, to: bitmap)
+        try? bitmap.representation(using: .png, properties: [:])?.write(to: file)
     }
 
     private static func render(_ model: MixerModel, appearance: NSAppearance.Name, to file: URL) {
@@ -22,9 +52,7 @@ enum Potret {
         window.setContentSize(view.fittingSize)
         window.orderFrontRegardless()
         RunLoop.main.run(until: Date().addingTimeInterval(0.5))
-        guard let bitmap = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return }
-        view.cacheDisplay(in: view.bounds, to: bitmap)
-        try? bitmap.representation(using: .png, properties: [:])?.write(to: file)
+        save(view, to: file)
         window.orderOut(nil)
     }
 
@@ -38,18 +66,21 @@ enum Potret {
     ]
     private static let master = MasterState(deviceName: "Speaker MacBook", volume: 0.7, muted: false, canMute: true)
 
-    private static func mixer() -> MixerModel {
+    private static func mixer(_ theme: Theme) -> MixerModel {
         let apps = [
             app("/System/Applications/Music.app", "Music"),
             app("/System/Volumes/Preboot/Cryptexes/App/System/Applications/Safari.app", "Safari"),
+            app("/System/Applications/Podcasts.app", "Podcasts"),
             app("/System/Applications/TV.app", "TV", playing: false),
         ]
         return MixerModel(
             demo: MixerSnapshot(apps: apps, devices: devices, master: master, permission: .granted),
             settings: [
                 apps[0].id: AppSetting(volume: 0.45, outputID: "headset"),
-                apps[2].id: AppSetting(volume: 0.8, muted: true),
-            ])
+                apps[2].id: AppSetting(volume: 0.72),
+                apps[3].id: AppSetting(volume: 0.8, muted: true, outputID: "headset"),
+            ],
+            theme: theme)
     }
 
     private static func permission() -> MixerModel {

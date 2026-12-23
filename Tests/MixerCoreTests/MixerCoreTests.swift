@@ -13,6 +13,42 @@ final class MixerCoreTests: XCTestCase {
         XCTAssertEqual(Volume.percent(0.426), 43)
     }
 
+    func testTitikFader() {
+        XCTAssertEqual(Volume.position(at: 17, length: 184, knob: 34), 0)
+        XCTAssertEqual(Volume.position(at: 92, length: 184, knob: 34), 0.5)
+        XCTAssertEqual(Volume.position(at: 400, length: 184, knob: 34), 1)
+        XCTAssertEqual(Volume.position(at: 5, length: 20, knob: 20), 0)
+    }
+
+    func testTampilanTersimpan() {
+        XCTAssertEqual(Theme.allCases.count, 6)
+        XCTAssertEqual(Theme(saved: "led"), .led)
+        XCTAssertEqual(Theme(saved: nil), .standard)
+        XCTAssertEqual(Theme(saved: "yang-udah-dihapus"), .standard)
+        // Nilai yang udah kesimpan di Mac Rafa nggak boleh berubah.
+        XCTAssertEqual(Theme.allCases.map(\.rawValue), ["warna", "kaca", "konsol", "hifi", "led", "ringkas"])
+    }
+
+    func testWarnaIkon() throws {
+        let red: [UInt8] = [220, 20, 20, 255]
+        let white: [UInt8] = [255, 255, 255, 255]
+        let clear: [UInt8] = [0, 0, 0, 0]
+        let halfBlue: [UInt8] = [0, 0, 100, 128]
+        let icon = Array(repeating: white, count: 60) + Array(repeating: red, count: 30)
+            + Array(repeating: clear, count: 100) + Array(repeating: halfBlue, count: 10)
+        let color = try XCTUnwrap(IconColor.dominant(rgba: icon.flatMap { $0 }))
+        XCTAssertEqual(color.red, 220 / 255, accuracy: 0.001)
+        XCTAssertEqual(color.green, 20 / 255, accuracy: 0.001)
+        XCTAssertNil(IconColor.dominant(rgba: Array(repeating: white, count: 50).flatMap { $0 }))
+        XCTAssertNil(IconColor.dominant(rgba: []))
+
+        let navy = IconColor.readableOnDark(RGB(red: 0, green: 0, blue: 0.4))
+        XCTAssertGreaterThanOrEqual(navy.luminance, 0.299)
+        XCTAssertGreaterThan(navy.blue, navy.red)
+        let orange = RGB(red: 1, green: 0.6, blue: 0.2)
+        XCTAssertEqual(IconColor.readableOnDark(orange), orange)
+    }
+
     func testAppPalingLuar() {
         XCTAssertEqual(
             AppOwner.outermostApp(in: "/Applications/Google Chrome.app/Contents/Frameworks/X.framework/Helpers/Google Chrome Helper.app/Contents/MacOS/Google Chrome Helper"),

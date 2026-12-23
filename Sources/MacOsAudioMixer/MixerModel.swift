@@ -1,5 +1,6 @@
 import AppKit
 import MixerCore
+import SwiftUI
 
 /// Jembatan mesin audio ↔ tampilan. Pengaturan Rafa disimpan di sini selama app jalan.
 @MainActor
@@ -7,21 +8,29 @@ final class MixerModel: ObservableObject {
     @Published private(set) var snapshot = MixerSnapshot()
     @Published private(set) var settings: [String: AppSetting] = [:]
     @Published var pinned = false
+    @Published var showsSettings = false
+    @Published var theme: Theme {
+        didSet { if engine != nil { UserDefaults.standard.set(theme.rawValue, forKey: Self.themeKey) } }
+    }
+
+    private static let themeKey = "tampilan"
 
     private let engine: AudioEngine?
-    private var icons: [String: NSImage] = [:]
+    private var icons: [String: AppIcon] = [:]
     /// Habis fader Master digeser, abaikan sebentar kabar lama dari macOS biar fadernya nggak loncat balik.
     private var masterTouchedAt = Date.distantPast
 
     init(engine: AudioEngine) {
         self.engine = engine
+        theme = Theme(saved: UserDefaults.standard.string(forKey: Self.themeKey))
         engine.onUpdate = { [weak self] in self?.receive($0) }
         engine.start()
     }
 
     /// Data contoh buat potret tampilan.
-    init(demo snapshot: MixerSnapshot, settings: [String: AppSetting]) {
+    init(demo snapshot: MixerSnapshot, settings: [String: AppSetting], theme: Theme = .standard) {
         engine = nil
+        self.theme = theme
         self.snapshot = snapshot
         self.settings = settings
     }
@@ -34,22 +43,20 @@ final class MixerModel: ObservableObject {
         snapshot = new
     }
 
-    func setting(for app: AudioApp) -> AppSetting { settings[app.id] ?? AppSetting() }
-
-    func update(_ app: AudioApp, _ change: (inout AppSetting) -> Void) {
-        var setting = setting(for: app)
+    private func update(_ app: AudioApp, _ change: (inout AppSetting) -> Void) {
+        var setting = settings[app.id] ?? AppSetting()
         change(&setting)
         settings[app.id] = setting
         engine?.apply(setting, to: app.id)
     }
 
-    func setMaster(volume: Double) {
+    private func setMaster(volume: Double) {
         masterTouchedAt = Date()
         snapshot.master?.volume = volume
         engine?.setMaster(volume: volume)
     }
 
-    func toggleMasterMute() {
+    private func toggleMasterMute() {
         guard let master = snapshot.master else { return }
         masterTouchedAt = Date()
         snapshot.master?.muted = !master.muted
@@ -65,16 +72,43 @@ final class MixerModel: ObservableObject {
         }
     }
 
-    /// Nama output yang beneran dipakai + tanda kalau pilihan aslinya lagi nggak kecolok.
-    func outputLabel(for app: AudioApp) -> String {
-        guard let id = setting(for: app).outputID else { return "Ikut sistem" }
+    // MARK: Data siap pakai buat tampilan
+
+    var masterChannel: Channel? {
+        guard let master = snapshot.master else { return nil }
+        return Channel(
+            id: "master", name: "Master", icon: nil,
+            volume: master.volume, muted: master.muted, canMute: master.canMute,
+            output: master.deviceName,
+            setVolume: { [weak self] in self?.setMaster(volume: $0) },
+            toggleMute: { [weak self] in self?.toggleMasterMute() })
+    }
+
+    var appChannels: [Channel] {
+        snapshot.apps.map { app in
+            let setting = settings[app.id] ?? AppSetting()
+            return Channel(
+                id: app.id, name: app.name, icon: icon(for: app.id),
+                volume: setting.volume, muted: setting.muted, isPlaying: app.isPlaying,
+                error: snapshot.errors[app.id],
+                output: outputName(setting.outputID),
+                outputs: OutputChoice(
+                    devices: snapshot.devices, selected: setting.outputID,
+                    select: { [weak self] id in self?.update(app) { $0.outputID = id } }),
+                setVolume: { [weak self] volume in self?.update(app) { $0.volume = volume } },
+                toggleMute: { [weak self] in self?.update(app) { $0.muted.toggle() } })
+        }
+    }
+
+    private func outputName(_ id: String?) -> String {
+        guard let id else { return "Ikut sistem" }
         return snapshot.devices.first { $0.id == id }?.name ?? "Output dicabut"
     }
 
-    func icon(for app: AudioApp) -> NSImage {
-        if let icon = icons[app.id] { return icon }
-        let icon = NSWorkspace.shared.icon(forFile: app.id)
-        icons[app.id] = icon
+    func icon(for path: String) -> AppIcon {
+        if let icon = icons[path] { return icon }
+        let icon = AppIcon(path: path)
+        icons[path] = icon
         return icon
     }
 }

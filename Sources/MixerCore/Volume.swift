@@ -12,6 +12,12 @@ public enum Volume {
         return Float(position * position)
     }
 
+    /// Titik di jalur fader → posisi. `at` dihitung dari ujung 0%, `knob` = panjang knob-nya.
+    public static func position(at: Double, length: Double, knob: Double) -> Double {
+        guard length > knob else { return 0 }
+        return clamp((at - knob / 2) / (length - knob))
+    }
+
     public static func percent(_ position: Double) -> Int {
         Int((clamp(position) * 100).rounded())
     }

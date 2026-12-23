@@ -5,7 +5,7 @@ import SwiftUI
 @MainActor
 final class MixerPanel: NSObject, NSWindowDelegate {
     private let model: MixerModel
-    private let panel: NSPanel
+    let panel: NSPanel
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     private var clickMonitor: Any?
 

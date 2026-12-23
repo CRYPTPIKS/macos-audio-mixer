@@ -10,6 +10,10 @@ punya fader, tombol bisu, dan pilihan output sendiri. Tanpa driver tambahan.
    **Pengaturan Sistem → Privasi & Keamanan → Tetap Buka**.
 4. Klik **Kasih izin** di jendela mixer, lalu izinin Rekaman Audio Sistem.
 
+## Ganti tampilan
+Klik ikon gerigi di jendela mixer, lalu pilih salah satu dari 6 tampilan. Pilihannya diingat. Di **Hi-fi retro**,
+kenopnya diputar dengan geser naik/turun. Di semua tampilan, klik dua kali = balik ke 100%.
+
 ## Build sendiri
 ```bash
 xcode-select --install      # sekali aja

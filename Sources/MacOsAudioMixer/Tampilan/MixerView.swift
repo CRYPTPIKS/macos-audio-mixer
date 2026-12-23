@@ -1,8 +1,24 @@
 import MixerCore
 import SwiftUI
 
+/// Isi jendela: mixer, atau halaman Pengaturan.
 struct MixerView: View {
     @ObservedObject var model: MixerModel
+
+    var body: some View {
+        if model.showsSettings {
+            SettingsView(model: model)
+        } else {
+            MixerPage(model: model)
+        }
+    }
+}
+
+private struct MixerPage: View {
+    @ObservedObject var model: MixerModel
+    @Environment(\.colorScheme) private var systemScheme
+
+    private var theme: Theme { model.theme }
 
     private var needsPermission: Bool {
         model.snapshot.permission == .denied || model.snapshot.permission == .notAsked
@@ -11,49 +27,37 @@ struct MixerView: View {
     var body: some View {
         VStack(spacing: 0) {
             header
-            Divider()
-            if needsPermission {
-                permissionBanner
-                Divider()
-            }
-            HStack(alignment: .top, spacing: 0) {
-                if let master = model.snapshot.master {
-                    MasterStrip(model: model, master: master)
-                    Divider()
-                }
-                if model.snapshot.apps.isEmpty {
-                    empty
-                } else {
-                    apps
-                }
-            }
-            .padding(.horizontal, 6)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            if theme != .kaca { theme.divider.frame(height: 1) }
+            if needsPermission { permissionBanner }
+            ThemeBody(
+                theme: theme, master: model.masterChannel, apps: model.appChannels, appsEnabled: !needsPermission)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
         .frame(minWidth: 340)
-        .background(.regularMaterial)
+        .foregroundStyle(theme.text)
+        .background(ThemeBackground(theme: theme))
+        .environment(\.colorScheme, theme.colorScheme ?? systemScheme)
     }
 
     private var header: some View {
-        HStack(spacing: 10) {
-            Text(AppInfo.name).font(.headline)
+        HStack(spacing: 12) {
+            Text(AppInfo.name).font(.system(size: 13, weight: .semibold))
             Spacer()
-            Button { model.pinned.toggle() } label: {
-                Image(systemName: model.pinned ? "pin.fill" : "pin")
-                    .foregroundStyle(model.pinned ? Color.accentColor : Color.secondary)
+            HeaderButton(
+                symbol: model.pinned ? "pin.fill" : "pin",
+                help: model.pinned ? "Lepas sematan" : "Sematkan di atas jendela lain",
+                color: model.pinned ? theme.text : theme.secondaryText
+            ) { model.pinned.toggle() }
+            HeaderButton(symbol: "gearshape", help: "Pengaturan", color: theme.secondaryText) {
+                model.showsSettings = true
             }
-            .help(model.pinned ? "Lepas sematan" : "Sematkan di atas jendela lain")
-            .accessibilityLabel(model.pinned ? "Lepas sematan" : "Sematkan")
-            Button { NSApp.terminate(nil) } label: {
-                Image(systemName: "power").foregroundStyle(.secondary)
+            HeaderButton(symbol: "power", help: "Keluar (suara semua aplikasi balik normal)", color: theme.secondaryText) {
+                NSApp.terminate(nil)
             }
-            .help("Keluar (suara semua aplikasi balik normal)")
-            .accessibilityLabel("Keluar")
         }
-        .buttonStyle(.plain)
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
+        .padding(.leading, 16)
+        .padding(.trailing, 12)
+        .padding(.vertical, 9)
     }
 
     private var permissionBanner: some View {
@@ -67,28 +71,28 @@ struct MixerView: View {
                 .controlSize(.small)
         }
         .padding(10)
+        .background(Color.orange.opacity(0.14), in: RoundedRectangle(cornerRadius: 10))
+        .padding(10)
         .frame(maxWidth: 440)
     }
+}
 
-    private var empty: some View {
-        VStack(spacing: 6) {
-            Image(systemName: "speaker.zzz").font(.title)
-            Text("Belum ada aplikasi yang bunyi").font(.callout)
-        }
-        .foregroundStyle(.secondary)
-        .frame(maxWidth: .infinity, minHeight: 200, maxHeight: .infinity)
-    }
+struct HeaderButton: View {
+    let symbol: String
+    let help: String
+    let color: Color
+    let action: () -> Void
 
-    /// Sampai 6 fader jendelanya melebar; lebih dari itu digeser ke samping.
-    @ViewBuilder private var apps: some View {
-        let strips = HStack(alignment: .top, spacing: 0) {
-            ForEach(model.snapshot.apps) { AppStrip(model: model, app: $0) }
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 13))
+                .foregroundStyle(color)
+                .frame(width: 22, height: 22)
+                .contentShape(Rectangle())
         }
-        .disabled(needsPermission)
-        if model.snapshot.apps.count > 6 {
-            ScrollView(.horizontal) { strips }.frame(width: 6 * 92)
-        } else {
-            strips
-        }
+        .buttonStyle(.plain)
+        .help(help)
+        .accessibilityLabel(help)
     }
 }
