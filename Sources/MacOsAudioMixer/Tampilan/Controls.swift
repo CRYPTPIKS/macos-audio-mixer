@@ -145,7 +145,7 @@ struct MuteButton<Label: View>: View {
     }
 }
 
-/// Nama output; buat aplikasi bisa diklik buat ganti.
+/// Nama output, diklik buat ganti. Di Master, ini ngeganti output utama macOS.
 struct OutputPicker: View {
     let channel: Channel
 
@@ -153,7 +153,7 @@ struct OutputPicker: View {
         if let outputs = channel.outputs {
             Menu {
                 Picker("Output", selection: Binding(get: { outputs.selected }, set: outputs.select)) {
-                    Text("Ikut sistem").tag(String?.none)
+                    if outputs.followsSystem { Text("Ikut sistem").tag(String?.none) }
                     ForEach(outputs.devices) { Text($0.name).tag(String?.some($0.id)) }
                 }
                 .pickerStyle(.inline)

@@ -5,7 +5,10 @@ import MixerCore
 
 /// Kondisi fader Master = volume output utama macOS (sama dengan tombol volume keyboard).
 struct MasterState: Equatable {
+    var deviceID: String
     var deviceName: String
+    /// Perangkat yang boleh jadi output utama macOS.
+    var choices: [OutputDevice]
     /// nil = output ini nggak punya kontrol volume (mis. beberapa monitor HDMI).
     var volume: Double?
     var muted: Bool
@@ -40,15 +43,26 @@ enum SystemOutput {
         return id == .unknown ? nil : id
     }
 
-    static func master() -> MasterState? {
+    static func master(devices: [(objectID: AudioObjectID, info: OutputDevice)]) -> MasterState? {
         guard let device = defaultDevice() else { return nil }
         let volume = device.isSettable(volumeAddress) ? device.value(volumeAddress, initial: Float32(0)) : nil
         let canMute = device.isSettable(muteAddress)
+        let canBeDefault = AudioObjectID.address(
+            kAudioDevicePropertyDeviceCanBeDefaultDevice, kAudioObjectPropertyScopeOutput)
         return MasterState(
+            deviceID: device.string(AudioObjectID.address(kAudioDevicePropertyDeviceUID)) ?? "",
             deviceName: device.string(AudioObjectID.address(kAudioObjectPropertyName)) ?? "Output",
+            choices: devices.filter { $0.objectID.value(canBeDefault, initial: UInt32(0)) == 1 }.map(\.info),
             volume: volume.map(Double.init),
             muted: canMute && device.value(muteAddress, initial: UInt32(0)) == 1,
             canMute: canMute)
+    }
+
+    /// Sama dengan milih output di Pengaturan Suara macOS.
+    static func setDefault(uid: String) {
+        guard let device = devices().first(where: { $0.info.id == uid }) else { return }
+        AudioObjectID.system.set(
+            AudioObjectID.address(kAudioHardwarePropertyDefaultOutputDevice), to: device.objectID)
     }
 
     static func setMaster(volume: Double) {

@@ -88,7 +88,8 @@ enum Potret {
         OutputDevice(id: "speaker", name: "Speaker MacBook", sampleRate: 48_000),
         OutputDevice(id: "headset", name: "Headset", sampleRate: 48_000),
     ]
-    private static let master = MasterState(deviceName: "Speaker MacBook", volume: 0.7, muted: false, canMute: true)
+    private static let master = MasterState(
+        deviceID: "speaker", deviceName: "Speaker MacBook", choices: devices, volume: 0.7, muted: false, canMute: true)
 
     private static let newRelease = Release(
         version: AppVersion("9.9.9")!, notes: "- Contoh catatan rilis baris pertama\n- Baris kedua",

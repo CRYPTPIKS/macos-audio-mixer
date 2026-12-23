@@ -33,7 +33,7 @@ Tes: `swift test` (butuh Xcode).
 - Fader hilang 10 detik setelah aplikasinya diam. Pengaturannya diingat selama mixer jalan; belum disimpan
   setelah ditutup (Tahap 3).
 - Waktu aplikasi yang udah diatur mulai bunyi lagi, suara aslinya bisa kedengeran sekejap sebelum mixer ngambil alih.
-- Master = volume output utama macOS. Aplikasi yang dikirim ke output lain nggak ikut Master.
+- Master = volume & output utama macOS; ganti output di situ sama dengan ganti di Pengaturan Suara. Aplikasi yang dikirim ke output lain nggak ikut Master.
 - Izin audio harusnya nggak ditanya lagi habis update. Kalau udah diizinin tapi tetap hening, hapus lalu tambahin
   lagi app-nya di Pengaturan Sistem → Privasi & Keamanan → Rekaman Layar & Audio Sistem.
 - Keluar dari mixer = semua suara balik normal.

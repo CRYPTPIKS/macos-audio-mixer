@@ -67,6 +67,13 @@ final class AudioEngine: @unchecked Sendable {
         queue.async { SystemOutput.setMaster(muted: muted) }
     }
 
+    func setMaster(outputID: String) {
+        queue.async { [self] in
+            SystemOutput.setDefault(uid: outputID)
+            refreshSoon()
+        }
+    }
+
     func requestPermission() {
         AudioPermission.request { [weak self] in self?.queue.async { self?.refresh() } }
     }
@@ -113,7 +120,7 @@ final class AudioEngine: @unchecked Sendable {
         let snapshot = MixerSnapshot(
             apps: apps,
             devices: devices.map(\.info),
-            master: SystemOutput.master(),
+            master: SystemOutput.master(devices: devices),
             permission: permission,
             errors: failures.mapValues(\.message))
         DispatchQueue.main.async { [weak self] in

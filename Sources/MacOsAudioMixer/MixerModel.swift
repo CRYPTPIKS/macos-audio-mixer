@@ -85,6 +85,11 @@ final class MixerModel: ObservableObject {
             id: "master", name: "Master", icon: nil,
             volume: master.volume, muted: master.muted, canMute: master.canMute,
             output: master.deviceName,
+            outputs: OutputChoice(
+                devices: master.choices, selected: master.deviceID, followsSystem: false,
+                select: { [weak self] id in
+                    if let id { self?.engine?.setMaster(outputID: id) }
+                }),
             setVolume: { [weak self] in self?.setMaster(volume: $0) },
             toggleMute: { [weak self] in self?.toggleMasterMute() })
     }
@@ -98,7 +103,7 @@ final class MixerModel: ObservableObject {
                 error: snapshot.errors[app.id],
                 output: outputName(setting.outputID),
                 outputs: OutputChoice(
-                    devices: snapshot.devices, selected: setting.outputID,
+                    devices: snapshot.devices, selected: setting.outputID, followsSystem: true,
                     select: { [weak self] id in self?.update(app) { $0.outputID = id } }),
                 setVolume: { [weak self] volume in self?.update(app) { $0.volume = volume } },
                 toggleMute: { [weak self] in self?.update(app) { $0.muted.toggle() } })

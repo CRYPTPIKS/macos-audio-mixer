@@ -15,7 +15,7 @@ struct Channel: Identifiable {
     var isPlaying = true
     var error: String?
     let output: String
-    /// nil = output-nya nggak bisa dipilih (Master).
+    /// nil = output-nya nggak bisa dipilih (contoh di kartu tema).
     var outputs: OutputChoice?
     var setVolume: (Double) -> Void = { _ in }
     var toggleMute: () -> Void = {}
@@ -31,6 +31,8 @@ struct Channel: Identifiable {
 struct OutputChoice {
     let devices: [OutputDevice]
     let selected: String?
+    /// Ada pilihan "Ikut sistem"? (Master nggak, karena dia sendiri output sistemnya.)
+    let followsSystem: Bool
     let select: (String?) -> Void
 }
 
