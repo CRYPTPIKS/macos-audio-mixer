@@ -35,10 +35,16 @@ enum Potret {
         var failed = false
 
         func check(_ name: String) {
-            RunLoop.main.run(until: Date().addingTimeInterval(0.4))
-            let window = panel.frame.size
             let content = NSHostingView(rootView: MixerView(model: model)).fittingSize
-            let fits = abs(window.width - content.width) <= 1 && abs(window.height - content.height) <= 1
+            var window = NSSize.zero
+            var fits = false
+            // Mesin CI kadang lambat ngubah ukuran jendela, jadi ditunggu maksimal 3 detik.
+            let deadline = Date().addingTimeInterval(3)
+            repeat {
+                RunLoop.main.run(until: Date().addingTimeInterval(0.4))
+                window = panel.frame.size
+                fits = abs(window.width - content.width) <= 1 && abs(window.height - content.height) <= 1
+            } while !fits && Date() < deadline
             print("\(fits ? "pas" : "NGGAK PAS") \(name): jendela \(window), isi \(content)")
             failed = failed || !fits
         }

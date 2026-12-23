@@ -38,7 +38,7 @@ Sources/MacOsAudioMixer/  main, MixerModel (state UI), UpdateModel, Potret (gamb
   Tampilan/               MixerPanel (ikon menu bar + jendela), MixerView, SettingsView (pilih tampilan), UpdateSection,
                           Channel (data satu kolom), Controls (fader/kenop, bisu, output: dipakai semua tema)
   Tampilan/Tema/          ThemeBody (susunan + warna dasar tiap tema), satu file *Strip/Row per tema
-Resources/                Info.plist, AppIcon.svg (sumber logo) → AppIcon.icns (yang dipakai app)
+Resources/                Info.plist, AppIcon.svg + AppIcon-kecil.svg (sumber logo; yang kecil buat ≤ 64 px) → AppIcon.icns
 scripts/                  build-app.sh (bikin .app + tanda tangan ad-hoc), catatan-rilis.sh (ambil dari CHANGELOG.md)
 ```
 
