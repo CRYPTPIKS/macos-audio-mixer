@@ -41,7 +41,7 @@ struct KacaStrip: View {
     private var slider: some View {
         ZStack(alignment: .bottom) {
             Color.black.opacity(dark ? 0.3 : 0.12)
-            fill.frame(height: size.height * channel.level)
+            fill.frame(height: channel.offset(in: size.height))
         }
         .overlay(alignment: .top) {
             Text(channel.percent)

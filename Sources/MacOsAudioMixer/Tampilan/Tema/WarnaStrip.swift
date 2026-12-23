@@ -1,3 +1,4 @@
+import MixerCore
 import SwiftUI
 
 /// Gelap minimalis: ikon aplikasi jadi knob, warna jalurnya ikut ikon.
@@ -38,7 +39,7 @@ struct WarnaStrip: View {
     }
 
     private var fader: some View {
-        let travel = (height - knob) * channel.level
+        let travel = channel.offset(in: height - knob)
         return ZStack(alignment: .bottom) {
             Capsule().fill(.white.opacity(0.08)).frame(width: 8)
             Capsule()

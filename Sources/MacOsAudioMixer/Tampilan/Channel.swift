@@ -23,6 +23,8 @@ struct Channel: Identifiable {
     var isMaster: Bool { icon == nil }
     /// Buat digambar: Master tanpa kontrol volume dianggap 100%.
     var level: Double { volume ?? 1 }
+    /// Jarak dari titik 0% di jalur sepanjang `travel`.
+    func offset(in travel: CGFloat) -> CGFloat { travel * CGFloat(level) }
     var percent: String { volume.map { String(Volume.percent($0)) } ?? "–" }
 }
 

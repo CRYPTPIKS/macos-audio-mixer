@@ -35,7 +35,7 @@ struct RingkasRow: View {
     }
 
     private var slider: some View {
-        let travel = (length - knob) * channel.level
+        let travel = channel.offset(in: length - knob)
         return ZStack(alignment: .leading) {
             Capsule().fill(.primary.opacity(0.12)).frame(height: 4)
             Capsule()

@@ -11,7 +11,7 @@ struct KonsolStrip: View {
     private let amber = Color(hex: 0xE8B04A)
 
     /// Posisi fader = akar gain (lihat `Volume.gain`), jadi −6 dB ada di 71%.
-    private static let marks: [(label: String, position: Double)] =
+    private static let marks: [(label: String, position: CGFloat)] =
         [("0", 1), ("−6", 0.708), ("−12", 0.501), ("−24", 0.251), ("−∞", 0)]
 
     var body: some View {
@@ -57,14 +57,14 @@ struct KonsolStrip: View {
                     Spacer().frame(width: 22)
                 }
                 .frame(height: 12)
-                .offset(y: -(knob / 2 - 6 + (height - knob) * mark.position))
+                .offset(y: -(knob / 2 - 6) - (height - knob) * mark.position)
             }
             Capsule()
                 .fill(Color(hex: 0x08090A))
                 .overlay(Capsule().strokeBorder(.white.opacity(0.07)))
                 .frame(width: 6, height: height - knob + 6)
                 .padding(.bottom, knob / 2 - 3)
-            cap.offset(y: -(height - knob) * channel.level)
+            cap.offset(y: -channel.offset(in: height - knob))
         }
         .frame(width: 92, height: height)
         .fader(channel, length: height, knob: knob)

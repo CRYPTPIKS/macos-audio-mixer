@@ -44,11 +44,12 @@ private struct FaderDrag: ViewModifier {
                 DragGesture(minimumDistance: 0)
                     .onChanged { drag in
                         let start = along(drag.startLocation)
-                        let center = knob / 2 + (length - knob) * channel.level
-                        let grab = self.grab ?? (abs(start - center) <= knob / 2 ? start - center : 0)
+                        let center = knob / 2 + channel.offset(in: length - knob)
+                        let grab: CGFloat = self.grab ?? (abs(start - center) <= knob / 2 ? start - center : 0)
                         self.grab = grab
                         channel.setVolume(
-                            Volume.position(at: along(drag.location) - grab, length: length, knob: knob))
+                            Volume.position(
+                                at: Double(along(drag.location) - grab), length: Double(length), knob: Double(knob)))
                     }
                     .onEnded { _ in grab = nil }
             )
@@ -74,7 +75,7 @@ private struct KnobDrag: ViewModifier {
                     .onChanged { drag in
                         let start = self.start ?? channel.level
                         self.start = start
-                        channel.setVolume(Volume.clamp(start - drag.translation.height / 160))
+                        channel.setVolume(Volume.clamp(start - Double(drag.translation.height) / 160))
                     }
                     .onEnded { _ in start = nil }
             )

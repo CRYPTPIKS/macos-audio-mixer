@@ -1,3 +1,4 @@
+import MixerCore
 import SwiftUI
 
 /// Amplifier jadul warna krem: kenop putar aluminium, diputar dengan geser naik/turun.
