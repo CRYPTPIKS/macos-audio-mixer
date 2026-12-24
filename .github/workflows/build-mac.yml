@@ -1,0 +1,69 @@
+name: Build Mac
+
+# Satu job macOS ngerjain semuanya (tes, build, potret), biar nggak antre runner Mac dua kali.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+    paths-ignore: ["**.md"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mac-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cek catatan rilis
+        run: scripts/catatan-rilis.sh
+      - name: Tes
+        run: swift test
+      - name: Build app
+        run: scripts/build-app.sh
+      - name: Potret tampilan
+        run: '"build/MacOs Audio Mixer.app/Contents/MacOS/MacOsAudioMixer" --potret build/potret'
+      - name: Bungkus zip
+        run: ditto -c -k --keepParent "build/MacOs Audio Mixer.app" MacOs-Audio-Mixer.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MacOs-Audio-Mixer
+          path: MacOs-Audio-Mixer.zip
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: potret
+          path: build/potret
+          retention-days: 14
+
+  # Versi baru masuk main → jadi rilis GitHub, yang dibaca tombol "Cek update" di app.
+  rilis:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: MacOs-Audio-Mixer
+      - name: Bikin rilis
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSI=$(sed -n 's/.*version = "\(.*\)".*/\1/p' Sources/MixerCore/AppInfo.swift)
+          if gh release view "v$VERSI" > /dev/null 2>&1; then
+            echo "v$VERSI udah pernah dirilis, dilewati."
+            exit 0
+          fi
+          scripts/catatan-rilis.sh > "$RUNNER_TEMP/catatan.md"
+          gh release create "v$VERSI" MacOs-Audio-Mixer.zip --target "$GITHUB_SHA" \
+            --title "MacOs Audio Mixer $VERSI" --notes-file "$RUNNER_TEMP/catatan.md"

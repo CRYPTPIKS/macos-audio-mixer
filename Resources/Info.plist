@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleIdentifier</key>
+	<string>site.cryptpiks.macos-audio-mixer</string>
+	<key>CFBundleName</key>
+	<string>MacOs Audio Mixer</string>
+	<key>CFBundleExecutable</key>
+	<string>MacOsAudioMixer</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>__VERSI__</string>
+	<key>CFBundleVersion</key>
+	<string>__VERSI__</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>14.2</string>
+	<key>LSUIElement</key>
+	<true/>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSAudioCaptureUsageDescription</key>
+	<string>Buat ngatur volume dan output tiap aplikasi. Suaranya nggak direkam atau dikirim ke mana-mana.</string>
+</dict>
+</plist>
